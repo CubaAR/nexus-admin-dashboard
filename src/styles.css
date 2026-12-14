@@ -241,6 +241,29 @@ html[data-no-transition] * {
   cursor: wait;
   opacity: 0.66;
 }
+.auth-secondary {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.auth-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-soft);
+  color: var(--accent);
+}
+.auth-secondary:disabled {
+  cursor: wait;
+  opacity: 0.66;
+}
 .auth-form-footer {
   margin-top: 14px;
   color: var(--text-secondary);
@@ -280,35 +303,6 @@ html[data-no-transition] * {
 }
 .auth-alert code {
   font-size: 11px;
-}
-.auth-demo-button {
-  width: 100%;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0 14px;
-  color: var(--text);
-  background: var(--surface-soft);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-.auth-demo-button:hover {
-  background: #edf3ff;
-  border-color: #bfd3ff;
-}
-html[data-theme='dark'] .auth-demo-button {
-  color: #e4e6ef;
-  border-color: #353a50;
-  background: #1c2030;
-}
-html[data-theme='dark'] .auth-demo-button:hover {
-  background: #252b40;
-  border-color: #4b5d8a;
 }
 .auth-loading {
   min-height: 100vh;
