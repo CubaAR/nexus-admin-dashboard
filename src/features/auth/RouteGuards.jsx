@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from './authContext';
+import { useAuthStore } from '../../store/useAuthStore';
 
 function AuthLoading() {
   return (
@@ -14,7 +14,8 @@ function isRecoverySession(session) {
 }
 
 export function RequireAuth({ children }) {
-  const { session, loading } = useAuth();
+  const session = useAuthStore((s) => s.session);
+  const loading = useAuthStore((s) => s.loading);
   const location = useLocation();
   if (loading) return <AuthLoading />;
   if (!session) return <Navigate to="/sign-in" replace state={{ from: location }} />;
@@ -23,7 +24,8 @@ export function RequireAuth({ children }) {
 }
 
 export function PublicOnly({ children }) {
-  const { session, loading } = useAuth();
+  const session = useAuthStore((s) => s.session);
+  const loading = useAuthStore((s) => s.loading);
   if (loading) return <AuthLoading />;
   if (session && !isRecoverySession(session)) return <Navigate to="/overview" replace />;
   return children;

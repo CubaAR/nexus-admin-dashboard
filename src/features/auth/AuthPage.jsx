@@ -56,7 +56,7 @@ export function AuthPage({ mode }) {
               setShowPassword={auth.setShowPassword}
               busy={auth.busy}
               canSubmitReset={auth.canSubmitReset}
-              onFillDemo={auth.fillDemo}
+              onFillDemo={auth.fillDemoDetails}
             />
           </form>
           <div className="auth-form-footer">

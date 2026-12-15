@@ -89,8 +89,8 @@ export function AuthFormFields({
       <button className="auth-submit" type="submit" disabled={busy || canSubmitReset}>
         {busy ? 'Please wait…' : SUBMIT_LABELS[mode]}
       </button>
-      {mode === 'sign-in' && (
-        <button type="button" className="auth-demo-button" onClick={onFillDemo}>
+      {mode === 'sign-in' && onFillDemo && (
+        <button className="auth-secondary" type="button" onClick={onFillDemo} disabled={busy}>
           Fill Demo Details
         </button>
       )}

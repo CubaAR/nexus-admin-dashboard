@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../authContext';
+import { useAuthStore } from '../../../store/useAuthStore';
+import { useUiStore } from '../../../store/useUiStore';
 import {
   isAuthConfigured,
   sendPasswordReset,
@@ -11,8 +12,17 @@ import {
 } from '../authClient';
 import { resolveReturnPath, validateAuthForm } from '../utils/authFormHelpers';
 
+const DEMO_CREDENTIALS = {
+  email: 'demo@nexus-admin.app',
+  password: 'DemoUser@2026!',
+};
+
 export function useAuthPage(mode) {
-  const { signIn, session, setSession } = useAuth();
+  const signIn = useAuthStore((s) => s.signIn);
+  const session = useAuthStore((s) => s.session);
+  const setSession = useAuthStore((s) => s.setSession);
+  const theme = useUiStore((s) => s.theme);
+  const toggleTheme = useUiStore((s) => s.toggleTheme);
   const navigate = useNavigate();
   const location = useLocation();
   const [fullName, setFullName] = useState('');
@@ -23,11 +33,6 @@ export function useAuthPage(mode) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [theme, setTheme] = useState(() =>
-    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
-      ? 'dark'
-      : 'light',
-  );
   const [recoverySession, setRecoverySession] = useState(() => sessionFromRecoveryUrl());
 
   useEffect(() => {
@@ -39,19 +44,6 @@ export function useAuthPage(mode) {
       setError('This password reset link is missing or expired. Request a new one to continue.');
     }
   }, [mode, recoverySession, session]);
-
-  function toggleTheme() {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
-  }
-
-  function fillDemo() {
-    setEmail('demo@nexus-admin.app');
-    setPassword('DemoUser@2026!');
-    setError('');
-    setNotice('');
-  }
 
   async function submit(event) {
     event.preventDefault();
@@ -106,6 +98,13 @@ export function useAuthPage(mode) {
     }
   }
 
+  function fillDemoDetails() {
+    setEmail(DEMO_CREDENTIALS.email);
+    setPassword(DEMO_CREDENTIALS.password);
+    setError('');
+    setNotice('');
+  }
+
   return {
     fullName,
     setFullName,
@@ -122,8 +121,8 @@ export function useAuthPage(mode) {
     notice,
     theme,
     toggleTheme,
-    fillDemo,
     submit,
+    fillDemoDetails,
     canSubmitReset: mode === 'reset-password' && !recoverySession && !session,
   };
 }

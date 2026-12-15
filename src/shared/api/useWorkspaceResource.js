@@ -1,33 +1,29 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { useAuth } from '../../features/auth/authContext';
-import {
-  ensureWorkspaceLoaded,
-  getWorkspaceSnapshot,
-  reloadWorkspaceResource,
-  subscribeWorkspace,
-  syncWorkspaceUser,
-} from './workspaceStore';
+import { useCallback, useEffect } from 'react';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useDashboardStore } from '../../store/useDashboardStore';
 
 export function useWorkspaceResource(key) {
-  const { user } = useAuth();
-  const userId = user?.id ?? null;
-  const snapshot = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot);
+  const userId = useAuthStore((s) => s.session?.user?.id ?? null);
+  const storeUserId = useDashboardStore((s) => s.userId);
+  const resource = useDashboardStore((s) => s[key]);
+  const ensureLoaded = useDashboardStore((s) => s.ensureLoaded);
+  const reloadResource = useDashboardStore((s) => s.reloadResource);
+  const syncUser = useDashboardStore((s) => s.syncUser);
 
   useEffect(() => {
     if (!userId) {
-      syncWorkspaceUser(null);
+      syncUser(null);
       return;
     }
-    void ensureWorkspaceLoaded(userId);
-  }, [userId]);
+    void ensureLoaded(userId);
+  }, [userId, ensureLoaded, syncUser]);
 
   const reload = useCallback(() => {
     if (!userId) return Promise.resolve([]);
-    return reloadWorkspaceResource(key, userId);
-  }, [key, userId]);
+    return reloadResource(key, userId);
+  }, [key, userId, reloadResource]);
 
-  const resource = snapshot[key];
-  const matchesUser = snapshot.userId === userId;
+  const matchesUser = storeUserId === userId;
 
   return {
     items: matchesUser ? resource.items : [],
